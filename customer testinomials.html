@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Reviews - ShopEasy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-onyx: #121212;
+            --accent-cobalt: #007aff;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --surface-white: #ffffff;
+            --smoke-gray: #f9fafb;
+            --light-blue: #dbeafe;
+            --light-purple: #f3e8ff;
+            --light-pink: #fce7f3;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --success-green: #10b981;
+            --warning-yellow: #fbbf24;
+            --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            --shadow-subtle: 0 8px 30px rgba(0,0,0,0.05);
+            --shadow-hover: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--smoke-gray); color: var(--primary-onyx); line-height: 1.6; scroll-behavior: smooth; }
+        .container { max-width: 1300px; margin: 0 auto; padding: 0 25px; }
+
+        /* --- Navigation Architecture --- */
+        .navbar { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(25px); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .nav-wrapper { height: 80px; display: flex; align-items: center; justify-content: space-between; }
+        .logo-text { font-weight: 800; font-size: 1.6rem; letter-spacing: -1px; color: var(--primary-onyx); text-decoration: none; }
+        
+        .navigation-links { display: flex; align-items: center; gap: 15px; }
+        .nav-item { 
+            text-decoration: none; 
+            color: var(--primary-onyx); 
+            font-weight: 600; 
+            font-size: 0.9rem; 
+            transition: var(--transition-smooth);
+            padding: 10px 15px;
+            border-radius: 8px;
+            position: relative;
+        }
+        .nav-item:hover { background: rgba(0,122,255,0.08); color: var(--accent-cobalt); }
+        
+        .cart-btn, .wishlist-btn { 
+            background: var(--primary-onyx); 
+            color: #fff !important; 
+            padding: 10px 22px; 
+            border-radius: 50px; 
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-btn:hover, .wishlist-btn:hover {
+            background: #374151;
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .reviews-hero {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 50%, #fdf4ff 100%);
+            padding: 80px 0 60px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .reviews-hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 15px;
+        }
+
+        .reviews-hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 60px 0;
+            background: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-box {
+            padding: 30px 20px;
+            background: var(--smoke-gray);
+            border-radius: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Rating Overview */
+        .rating-overview {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-subtle);
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .rating-summary {
+            text-align: center;
+            padding: 20px;
+            background: var(--smoke-gray);
+            border-radius: 20px;
+        }
+
+        .average-rating {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-cobalt);
+            margin-bottom: 10px;
+        }
+
+        .stars-large {
+            font-size: 2rem;
+            color: var(--warning-yellow);
+            margin-bottom: 10px;
+        }
+
+        .total-reviews {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .rating-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .rating-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rating-bar-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 60px;
+        }
+
+        .rating-bar-container {
+            flex: 1;
+            height: 12px;
+            background: var(--smoke-gray);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--warning-yellow), #fbbf24);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .rating-bar-count {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            padding: 40px 0;
+        }
+
+        .filter-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary-onyx);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-cobalt);
+            color: var(--accent-cobalt);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-cobalt);
+            color: white;
+            border-color: var(--accent-cobalt);
+        }
+
+        .sort-dropdown {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Reviews Grid */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-subtle);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: var(--transition-smooth);
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent-cobalt);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .reviewer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .reviewer-details h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .review-date {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+        }
+
+        .review-rating {
+            display: flex;
+            gap: 3px;
+        }
+
+        .star {
+            color: var(--warning-yellow);
+            font-size: 1.1rem;
+        }
+
+        .star.empty {
+            color: #e5e7eb;
+        }
+
+        .review-product {
+            background: var(--smoke-gray);
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .review-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .review-images {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .review-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .review-image:hover {
+            transform: scale(1.1);
+        }
+
+        .review-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .helpful-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .helpful-btn {
+            padding: 5px 15px;
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .helpful-btn:hover {
+            background: var(--light-blue);
+            border-color: var(--accent-cobalt);
+            color: var(--accent-cobalt);
+        }
+
+        /* Write Review Button */
+        .write-review-section {
+            text-align: center;
+            padding: 60px 0;
+            background: white;
+            border-radius: 24px;
+            margin: 40px 0;
+        }
+
+        .write-review-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--primary-onyx), #374151);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .write-review-btn:hover {
+            background: linear-gradient(135deg, var(--accent-cobalt), var(--accent-purple));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,122,255,0.3);
+        }
+
+        footer { padding: 80px 0; background: #fff; text-align: center; border-top: 1px solid #e5e7eb; }
+
+        @media (max-width: 900px) {
+            .reviews-hero h1 { font-size: 2.2rem; }
+            .navigation-links { gap: 8px; flex-wrap: wrap; }
+            .nav-item { font-size: 0.8rem; padding: 8px 12px; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .rating-overview { grid-template-columns: 1fr; }
+            .filter-controls { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <nav class="container nav-wrapper">
+        <a href="index.html" class="logo-text">ShopEasy.</a>
+        
+        <div class="navigation-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="index.html#categories" class="nav-item">Collections</a>
+            <a href="customer-testimonials.html" class="nav-item">Reviews</a>
+            <a href="dashboard.html" class="nav-item">Dashboard</a>
+            <a href="wishlist.html" class="nav-item wishlist-btn">
+                ♥ Wishlist (<span id="wishlist-count">0</span>)
+            </a>
+            <a href="cart.html" class="nav-item cart-btn">
+                🛒 Cart (<span id="cart-count">0</span>)
+            </a>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <!-- Hero Section -->
+    <section class="reviews-hero">
+        <div class="container">
+            <h1>Customer Reviews</h1>
+            <p>Hear what our valued customers have to say about their experience with ShopEasy premium mobile accessories.</p>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number">4.8</div>
+                    <div class="stat-label">Average Rating</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">2,847</div>
+                    <div class="stat-label">Total Reviews</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">Satisfaction Rate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">94%</div>
+                    <div class="stat-label">Would Recommend</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rating Overview -->
+    <section class="container" style="padding: 60px 0;">
+        <div class="rating-overview">
+            <div class="rating-summary">
+                <div class="average-rating">4.8</div>
+                <div class="stars-large">★★★★★</div>
+                <div class="total-reviews">Based on 2,847 reviews</div>
+            </div>
+            <div class="rating-bars">
+                <div class="rating-bar-row">
+                    <div class="rating-bar-label">5 stars ★</div>
+                    <div class="rating-bar-container">
+                        <div class="rating-bar-fill" style="width: 78%;"></div>
+                    </div>
+                    <div class="rating-bar-count">2,220</div>
+                </div>
+                <div class="rating-bar-row">
+                    <div class="rating-bar-label">4 stars ★</div>
+                    <div class="rating-bar-container">
+                        <div class="rating-bar-fill" style="width: 15%;"></div>
+                    </div>
+                    <div class="rating-bar-count">427</div>
+                </div>
+                <div class="rating-bar-row">
+                    <div class="rating-bar-label">3 stars ★</div>
+                    <div class="rating-bar-container">
+                        <div class="rating-bar-fill" style="width: 5%;"></div>
+                    </div>
+                    <div class="rating-bar-count">142</div>
+                </div>
+                <div class="rating-bar-row">
+                    <div class="rating-bar-label">2 stars ★</div>
+                    <div class="rating-bar-container">
+                        <div class="rating-bar-fill" style="width: 1.5%;"></div>
+                    </div>
+                    <div class="rating-bar-count">43</div>
+                </div>
+                <div class="rating-bar-row">
+                    <div class="rating-bar-label">1 star ★</div>
+                    <div class="rating-bar-container">
+                        <div class="rating-bar-fill" style="width: 0.5%;"></div>
+                    </div>
+                    <div class="rating-bar-count">15</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section container">
+        <div class="filter-controls">
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterReviews('all')">All Reviews</button>
+                <button class="filter-btn" onclick="filterReviews(5)">5 Stars</button>
+                <button class="filter-btn" onclick="filterReviews(4)">4 Stars</button>
+                <button class="filter-btn" onclick="filterReviews(3)">3 Stars</button>
+                <button class="filter-btn" onclick="filterReviews('verified')">Verified Purchase</button>
+                <button class="filter-btn" onclick="filterReviews('images')">With Photos</button>
+            </div>
+            <select class="sort-dropdown" onchange="sortReviews(this.value)">
+                <option value="recent">Most Recent</option>
+                <option value="helpful">Most Helpful</option>
+                <option value="highest">Highest Rating</option>
+                <option value="lowest">Lowest Rating</option>
+            </select>
+        </div>
+
+        <!-- Reviews Grid -->
+        <div class="reviews-grid" id="reviewsGrid"></div>
+    </section>
+
+    <!-- Write Review Section -->
+    <section class="container">
+        <div class="write-review-section">
+            <h2 style="margin-bottom: 15px; font-size: 2rem;">Share Your Experience</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 25px;">Help others make informed decisions by sharing your thoughts.</p>
+            <button class="write-review-btn" onclick="writeReview()">✍️ Write a Review</button>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2025 ShopEasy Global. Elite Mobile Craftsmanship.</p>
+    </div>
+</footer>
+
+<script>
+    // Sample Reviews Data
+    const reviews = [
+        {
+            id: 1,
+            name: "Sarah Johnson",
+            rating: 5,
+            date: "Dec 28, 2024",
+            product: "Obsidian Shield Pro",
+            text: "Absolutely love this phone case! The build quality is exceptional and it feels very premium. The magnetic feature works perfectly with my wireless charger. Highly recommend to anyone looking for top-tier protection.",
+            verified: true,
+            helpful: 47,
+            images: ["cases.jpg"]
+        },
+        {
+            id: 2,
+            name: "Michael Chen",
+            rating: 5,
+            date: "Dec 25, 2024",
+            product: "Ultra Pods",
+            text: "Best wireless earbuds I've ever owned! The noise cancellation is incredible and the sound quality is amazing. Battery life easily lasts all day. Worth every penny!",
+            verified: true,
+            helpful: 92,
+            images: []
+        },
+        {
+            id: 3,
+            name: "Emma Rodriguez",
+            rating: 4,
+            date: "Dec 22, 2024",
+            product: "Apex MagCharge 3.0",
+            text: "Great wireless charger with fast charging capabilities. The only minor issue is it gets a bit warm during use, but nothing concerning. Overall very satisfied with the purchase.",
+            verified: true,
+            helpful: 34,
+            images: ["charge.jpg"]
+        },
+        {
+            id: 4,
+            name: "David Kim",
+            rating: 5,
+            date: "Dec 20, 2024",
+            product: "Velocity Power Vault",
+            text: "This power bank is a game changer! 20,000mAh capacity means I can charge my phone multiple times. The dual USB-C ports are super convenient. Perfect for travel.",
+            verified: true,
+            helpful: 68,
+            images: ["powerbank.jpg"]
+        },
+        {
+            id: 5,
+            name: "Lisa Thompson",
+            rating: 5,
+            date: "Dec 18, 2024",
+            product: "Prism Glass Guard",
+            text: "Crystal clear screen protector that's incredibly easy to install. No bubbles at all! The 9H hardness really works - I've dropped my phone twice and the screen is still perfect.",
+            verified: true,
+            helpful: 55,
+            images: []
+        },
+        {
+            id: 6,
+            name: "James Wilson",
+            rating: 4,
+            date: "Dec 15, 2024",
+            product: "Aero Grip Stand",
+            text: "Solid aluminum construction and very stable. The 360-degree rotation is smooth. Great for video calls. Would be perfect if it came in more color options.",
+            verified: false,
+            helpful: 23,
+            images: ["alumni.jpg"]
+        },
+        {
+            id: 7,
+            name: "Amanda Park",
+            rating: 5,
+            date: "Dec 12, 2024",
+            product: "C Type Charger",
+            text: "Fast charging works excellently! Charges my phone from 0 to 100% in about 45 minutes. Cable feels durable and well-made. Great value for money.",
+            verified: true,
+            helpful: 41,
+            images: []
+        },
+        {
+            id: 8,
+            name: "Robert Taylor",
+            rating: 5,
+            date: "Dec 10, 2024",
+            product: "Apple Silicon",
+            text: "Perfect fit for my iPhone. The silicone feels premium and provides excellent grip. The magnetic integration works flawlessly. Couldn't be happier!",
+            verified: true,
+            helpful: 76,
+            images: ["case.jpg"]
+        },
+        {
+            id: 9,
+            name: "Jessica Brown",
+            rating: 4,
+            date: "Dec 8, 2024",
+            product: "Phone Case",
+            text: "Good quality case with nice protection. Slim profile doesn't add much bulk. The magnet could be a bit stronger, but overall a solid purchase.",
+            verified: true,
+            helpful: 19,
+            images: []
+        }
+    ];
+
+    let currentReviews = [...reviews];
+
+    function renderReviews() {
+        const grid = document.getElementById('reviewsGrid');
+        grid.innerHTML = currentReviews.map(review => {
+            const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+            const initials = review.name.split(' ').map(n => n[0]).join('');
+            const imagesHTML = review.images.length > 0 
+                ? `<div class="review-images">
+                    ${review.images.map(img => `<img src="${img}" class="review-image" alt="Review image">`).join('')}
+                   </div>`
+                : '';
+            
+            return `
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">${initials}</div>
+                            <div class="reviewer-details">
+                                <h3>${review.name}</h3>
+                                <div class="review-date">${review.date}</div>
+                            </div>
+                        </div>
+                        <div class="review-rating">
+                            ${stars.split('').map(s => `<span class="star ${s === '☆' ? 'empty' : ''}">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="review-product">📦 ${review.product}</div>
+                    <div class="review-text">${review.text}</div>
+                    ${imagesHTML}
+                    <div class="review-footer">
+                        ${review.verified ? '<div class="verified-badge">✓ Verified Purchase</div>' : '<div></div>'}
+                        <div class="helpful-section">
+                            <button class="helpful-btn" onclick="markHelpful(${review.id})">
+                                👍 Helpful (${review.helpful})
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function filterReviews(filter) {
+        // Update button states
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (filter === 'all') {
+            currentReviews = [...reviews];
+        } else if (typeof filter === 'number') {
+            currentReviews = reviews.filter(r => r.rating === filter);
+        } else if (filter === 'verified') {
+            currentReviews = reviews.filter(r => r.verified);
+        } else if (filter === 'images') {
+            currentReviews = reviews.filter(r => r.images.length > 0);
+        }
+        
+        renderReviews();
+    }
+
+    function sortReviews(sortBy) {
+        if (sortBy === 'recent') {
+            currentReviews.sort((a, b) => new Date(b.date) - new Date(a.date));
+        } else if (sortBy === 'helpful') {
+            currentReviews.sort((a, b) => b.helpful - a.helpful);
+        } else if (sortBy === 'highest') {
+            currentReviews.sort((a, b) => b.rating - a.rating);
+        } else if (sortBy === 'lowest') {
+            currentReviews.sort((a, b) => a.rating - b.rating);
+        }
+        renderReviews();
+    }
+
+    function markHelpful(reviewId) {
+        const review = reviews.find(r => r.id === reviewId);
+        if (review) {
+            review.helpful++;
+            renderReviews();
+        }
+    }
+
+    function writeReview() {
+        alert('Write a Review\n\nThis would open a review submission form in a full implementation.');
+    }
+
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.getElementById('cart-count').innerText = totalItems;
+    }
+
+    function updateWishlistCount() {
+        const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        document.getElementById('wishlist-count').innerText = wishlist.length;
+    }
+
+    window.onload = function() {
+        renderReviews();
+        updateCartCount();
+        updateWishlistCount();
+    };
+</script>
+</body>
+</html>

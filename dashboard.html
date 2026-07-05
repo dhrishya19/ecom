@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ShopEasy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --deep-navy: #0A0E27;
+            --electric-blue: #00D9FF;
+            --sunset-orange: #FF6B35;
+            --soft-lavender: #B794F6;
+            --pure-white: #FFFFFF;
+            --smoke-white: #F8F9FC;
+            --slate-gray: #64748B;
+            --charcoal: #1E293B;
+            --success: #10B981;
+            --warning: #FFA500;
+            --accent-gradient: linear-gradient(135deg, #00D9FF 0%, #B794F6 100%);
+            --dark-gradient: linear-gradient(135deg, #0A0E27 0%, #1E293B 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--smoke-white);
+            color: var(--deep-navy);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(0, 217, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(183, 148, 246, 0.06) 0%, transparent 50%);
+            animation: gradientShift 20s ease infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-5%, -5%) rotate(5deg); }
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+        /* ===== NAVIGATION ===== */
+        .navbar { 
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-wrapper { 
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transform: rotate(-10deg);
+            transition: transform 0.3s ease;
+        }
+
+        .logo-icon:hover { transform: rotate(0deg) scale(1.1); }
+
+        .logo-text { 
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--deep-navy);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--electric-blue);
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .nav-link.active {
+            color: var(--deep-navy);
+        }
+        
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 2px;
+            background: var(--accent-gradient);
+        }
+
+        .nav-icon-btn {
+            padding: 10px 18px;
+            background: transparent;
+            border: 2px solid rgba(0, 217, 255, 0.2);
+            border-radius: 10px;
+            color: var(--deep-navy);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-icon-btn:hover {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .badge-count {
+            background: var(--sunset-orange);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* ===== DASHBOARD SECTION ===== */
+        .dashboard-section {
+            padding-top: 130px;
+            padding-bottom: 80px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--deep-navy) 0%, var(--electric-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            border: 2px solid rgba(0, 217, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--deep-navy);
+            font-size: 1.05rem;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: transparent;
+            color: var(--deep-navy);
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .btn-logout:hover {
+            background: var(--sunset-orange);
+            color: white;
+            border-color: var(--sunset-orange);
+            transform: translateY(-2px);
+        }
+
+        /* ===== OVERVIEW BANNER ===== */
+        .overview-banner {
+            background: var(--accent-gradient);
+            border-radius: 30px;
+            padding: 50px;
+            margin-bottom: 50px;
+            color: white;
+            box-shadow: 0 30px 80px rgba(0, 217, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .overview-banner::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(60px);
+        }
+
+        .overview-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            filter: blur(50px);
+        }
+
+        .overview-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .overview-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .overview-text p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .overview-stats {
+            display: flex;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .overview-stat {
+            text-align: center;
+        }
+
+        .overview-stat-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .overview-stat-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid #F1F5F9;
+            border-radius: 24px;
+            padding: 36px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.3s; }
+        .stat-card:nth-child(2) { animation-delay: 0.4s; }
+        .stat-card:nth-child(3) { animation-delay: 0.5s; }
+        .stat-card:nth-child(4) { animation-delay: 0.6s; }
+
+        .stat-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--electric-blue);
+            box-shadow: 0 20px 60px rgba(0, 217, 255, 0.2);
+        }
+
+        .stat-icon {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(183, 148, 246, 0.1));
+            border-radius: 20px;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info h3 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .stat-info p {
+            color: var(--slate-gray);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ===== DASHBOARD GRID ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border: 2px solid #F1F5F9;
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease 0.7s both;
+        }
+
+        .dashboard-card:hover {
+            border-color: rgba(0, 217, 255, 0.3);
+            transform: translateY(-6px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .card-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--deep-navy);
+        }
+
+        /* ===== ORDERS LIST ===== */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .order-item {
+            background: linear-gradient(135deg, #F8F9FC 0%, #F0F9FF 100%);
+            border: 2px solid #F1F5F9;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .order-item:hover {
+            transform: translateX(10px);
+            border-color: var(--electric-blue);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.15);
+        }
+
+        .order-item:hover::before {
+            opacity: 1;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+
+        .order-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--deep-navy);
+            margin-bottom: 8px;
+        }
+
+        .order-id {
+            font-size: 0.9rem;
+            color: var(--slate-gray);
+            font-weight: 600;
+        }
+
+        .order-category {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(183, 148, 246, 0.1));
+            color: var(--electric-blue);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .order-price {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .order-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .status-delivered {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-shipped {
+            background: rgba(255, 165, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .order-date {
+            font-size: 0.9rem;
+            color: var(--slate-gray);
+            margin-top: 12px;
+        }
+
+        /* ===== ACCOUNT INFO ===== */
+        .account-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #F8F9FC 0%, #F0F9FF 100%);
+            border-radius: 16px;
+            border: 2px solid #F1F5F9;
+            transition: all 0.3s ease;
+        }
+
+        .info-row:hover {
+            border-color: rgba(0, 217, 255, 0.3);
+            transform: translateX(8px);
+        }
+
+        .info-row label {
+            color: var(--slate-gray);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row span {
+            color: var(--deep-navy);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .account-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            padding: 14px 24px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', sans-serif;
+            box-shadow: 0 8px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-secondary {
+            padding: 14px 24px;
+            background: white;
+            color: var(--deep-navy);
+            border: 2px solid var(--deep-navy);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            background: var(--deep-navy);
+            color: white;
+            transform: translateY(-4px);
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-actions {
+            background: white;
+            border: 2px solid #F1F5F9;
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            margin-bottom: 50px;
+            animation: fadeInUp 0.8s ease 0.8s both;
+        }
+
+        .quick-actions h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--deep-navy);
+            margin-bottom: 30px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #F8F9FC 0%, #F0F9FF 100%);
+            border: 2px solid #F1F5F9;
+            border-radius: 20px;
+            padding: 28px 24px;
+            color: var(--deep-navy);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 217, 255, 0.3);
+        }
+
+        /* ===== RECENT ACTIVITY ===== */
+        .activity-section {
+            background: white;
+            border: 2px solid #F1F5F9;
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+            animation: fadeInUp 0.8s ease 0.9s both;
+        }
+
+        .activity-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--deep-navy);
+            margin-bottom: 30px;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #F8F9FC 0%, #F0F9FF 100%);
+            border-radius: 16px;
+            border-left: 4px solid var(--electric-blue);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 6px 20px rgba(0, 217, 255, 0.15);
+        }
+
+        .activity-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 700;
+            color: var(--deep-navy);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        .activity-description {
+            font-size: 0.95rem;
+            color: var(--slate-gray);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            border: 2px solid rgba(0, 217, 255, 0.2);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #F1F5F9;
+        }
+
+        .modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-modal {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--smoke-white);
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--slate-gray);
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--sunset-orange);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            color: var(--deep-navy);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #F1F5F9;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--smoke-white);
+            font-weight: 500;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--electric-blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 217, 255, 0.1);
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--slate-gray);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 24px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 60px 0;
+            background: var(--dark-gradient);
+            text-align: center;
+            color: white;
+            margin-top: 80px;
+        }
+
+        footer p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: white;
+            padding: 20px 28px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transform: translateX(500px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-left: 5px solid var(--success);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--success);
+        }
+
+        .notification-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--deep-navy);
+            margin-bottom: 4px;
+        }
+
+        .notification-content p {
+            font-size: 0.9rem;
+            color: var(--slate-gray);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .page-title { font-size: 2.8rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .container { padding: 0 24px; }
+            .nav-wrapper { height: 70px; }
+            .dashboard-section { padding-top: 100px; }
+            .dashboard-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .page-title { font-size: 2.2rem; }
+            .overview-banner { padding: 30px; }
+            .overview-content { flex-direction: column; }
+            .overview-stats { gap: 30px; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .actions-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+            .account-actions { grid-template-columns: 1fr; }
+            .modal-content { padding: 30px; }
+            .form-actions { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .page-title { font-size: 1.8rem; }
+            .nav-links { flex-wrap: wrap; gap: 6px; }
+            .nav-link, .nav-icon-btn { padding: 8px 14px; font-size: 0.85rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .overview-text h2 { font-size: 1.8rem; }
+            .overview-stat-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<header class="navbar" id="navbar">
+    <nav class="container nav-wrapper">
+        <a href="index.html" class="logo-container">
+            <div class="logo-icon">🛍️</div>
+            <div class="logo-text">ShopEasy</div>
+        </a>
+        
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="index.html#products" class="nav-link">Products</a>
+            <a href="dashboard.html" class="nav-link active">Dashboard</a>
+            <a href="cart.html" class="nav-icon-btn">
+                🛒 Cart <span class="badge-count" id="cartCount">0</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<!-- Dashboard Section -->
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-header">
+            <h1 class="page-title">My Dashboard</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">J</div>
+                <span class="user-name" id="userName">Welcome!</span>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </div>
+
+        <!-- Overview Banner -->
+        <div class="overview-banner">
+            <div class="overview-content">
+                <div class="overview-text">
+                    <h2>Shopping Overview</h2>
+                    <p>Track your purchases and manage your orders</p>
+                </div>
+                <div class="overview-stats">
+                    <div class="overview-stat">
+                        <div class="overview-stat-value" id="overviewOrders">0</div>
+                        <div class="overview-stat-label">Total Orders</div>
+                    </div>
+                    <div class="overview-stat">
+                        <div class="overview-stat-value" id="overviewSpent">₹0</div>
+                        <div class="overview-stat-label">Total Spent</div>
+                    </div>
+                    <div class="overview-stat">
+                        <div class="overview-stat-value" id="overviewSaved">₹0</div>
+                        <div class="overview-stat-label">You Saved</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3 id="totalOrders">0</h3>
+                    <p>Total Orders</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3 id="totalSpent">₹0</h3>
+                    <p>Total Spent</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛒</div>
+                <div class="stat-info">
+                    <h3 id="cartItems">0</h3>
+                    <p>Cart Items</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-info">
+                    <h3 id="wishlistItems">0</h3>
+                    <p>Wishlist Items</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Recent Orders -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2>Recent Orders</h2>
+                </div>
+                <div id="recentOrders" class="orders-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>No orders yet</p>
+                        <button onclick="location.href='index.html#products'" class="btn-primary">
+                            Start Shopping
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2>Account Info</h2>
+                    <div class="user-avatar" id="accountAvatar">J</div>
+                </div>
+                <div class="account-info">
+                    <div class="info-row">
+                        <label>👤 Name</label>
+                        <span id="accountName">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <label>📧 Email</label>
+                        <span id="accountEmail">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <label>📱 Phone</label>
+                        <span id="accountPhone">Loading...</span>
+                    </div>
+                    <div class="info-row">
+                        <label>📅 Member Since</label>
+                        <span id="memberSince">Loading...</span>
+                    </div>
+                    <div class="account-actions">
+                        <button onclick="editProfile()" class="btn-primary">
+                            ✏️ Edit Profile
+                        </button>
+                        <button onclick="changePassword()" class="btn-secondary">
+                            🔒 Change Password
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="actions-grid">
+                <button onclick="location.href='index.html#products'" class="action-btn">
+                    🛍️ Browse Products
+                </button>
+                <button onclick="location.href='cart.html'" class="action-btn">
+                    🛒 View Cart
+                </button>
+                <button onclick="location.href='wishlist.html'" class="action-btn">
+                    ❤️ View Wishlist
+                </button>
+                <button onclick="trackOrder()" class="action-btn">
+                    📦 Track Order
+                </button>
+                <button onclick="location.href='admin.html'" class="action-btn">
+                    ⚙️ Admin Panel
+                </button>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+            <h2>Recent Activity</h2>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">✓</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Order Delivered</div>
+                        <div class="activity-description">Your order #SE2025-0001 has been delivered • 2 days ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🚚</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Order Shipped</div>
+                        <div class="activity-description">Your order #SE2025-0002 is on the way • 5 days ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">❤️</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Items Added to Wishlist</div>
+                        <div class="activity-description">You added <span id="activityWishlistCount">0</span> items to your wishlist • 1 week ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Edit Profile</h2>
+            <button class="close-modal" onclick="closeEditModal()">×</button>
+        </div>
+        
+        <form id="editProfileForm">
+            <div class="form-group">
+                <label for="editName">👤 Full Name</label>
+                <input type="text" id="editName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editEmail">📧 Email Address</label>
+                <input type="email" id="editEmail" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editPhone">📱 Phone Number</label>
+                <input type="tel" id="editPhone" required>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-primary">
+                    💾 Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Change Password</h2>
+            <button class="close-modal" onclick="closePasswordModal()">×</button>
+        </div>
+        
+        <form id="changePasswordForm">
+            <div class="form-group">
+                <label for="currentPassword">🔒 Current Password</label>
+                <input type="password" id="currentPassword" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="newPassword">🔑 New Password</label>
+                <input type="password" id="newPassword" required minlength="8">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">✓ Confirm New Password</label>
+                <input type="password" id="confirmPassword" required minlength="8">
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closePasswordModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-primary">
+                    🔑 Update Password
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>&copy; 2025 ShopEasy. Crafted with ❤️ for mobile enthusiasts.</p>
+    </div>
+</footer>
+
+<script>
+// Initialize sample user data
+if (!localStorage.getItem("user")) {
+    const user = {
+        name: "John Doe",
+        email: "john@example.com",
+        phone: "+91 98765 43210",
+        memberSince: "January 2025"
+    };
+    localStorage.setItem("user", JSON.stringify(user));
+}
+
+// Initialize sample orders if none exist
+if (!localStorage.getItem("orders") || JSON.parse(localStorage.getItem("orders")).length === 0) {
+    const sampleOrders = [
+        {
+            id: "#SE2025-0001",
+            date: "10 Feb 2025",
+            productName: "Premium Leather Phone Case",
+            items: 2,
+            total: 1198,
+            status: "Delivered",
+            category: "Phone Cases",
+            deliveryDate: "15 Feb 2025"
+        },
+        {
+            id: "#SE2025-0002",
+            date: "22 Feb 2025",
+            productName: "Fast Charging Cable 3-Pack",
+            items: 1,
+            total: 499,
+            status: "Shipped",
+            category: "Chargers",
+            estimatedDelivery: "28 Feb 2025"
+        },
+        {
+            id: "#SE2025-0003",
+            date: "5 Jan 2025",
+            productName: "Wireless Earbuds Pro",
+            items: 1,
+            total: 2499,
+            status: "Delivered",
+            category: "Audio",
+            deliveryDate: "8 Jan 2025"
+        }
+    ];
+    localStorage.setItem("orders", JSON.stringify(sampleOrders));
+}
+
+// Load data
+const user = JSON.parse(localStorage.getItem("user"));
+const orders = JSON.parse(localStorage.getItem("orders")) || [];
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+// Update user info
+const userInitial = user.name.charAt(0).toUpperCase();
+document.getElementById("userName").textContent = `Welcome, ${user.name}`;
+document.getElementById("userAvatar").textContent = userInitial;
+document.getElementById("accountAvatar").textContent = userInitial;
+document.getElementById("accountName").textContent = user.name;
+document.getElementById("accountEmail").textContent = user.email;
+document.getElementById("accountPhone").textContent = user.phone;
+document.getElementById("memberSince").textContent = user.memberSince;
+
+// Update stats
+document.getElementById("totalOrders").textContent = orders.length;
+
+const totalSpent = orders.reduce((sum, o) => sum + o.total, 0);
+document.getElementById("totalSpent").textContent = `₹${totalSpent.toLocaleString()}`;
+
+const cartItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+document.getElementById("cartItems").textContent = cartItems;
+document.getElementById("cartCount").textContent = cartItems;
+document.getElementById("wishlistItems").textContent = wishlist.length;
+
+// Overview stats
+document.getElementById("overviewOrders").textContent = orders.length;
+document.getElementById("overviewSpent").textContent = `₹${totalSpent.toLocaleString()}`;
+const savedAmount = Math.floor(totalSpent * 0.15);
+document.getElementById("overviewSaved").textContent = `₹${savedAmount.toLocaleString()}`;
+
+document.getElementById("activityWishlistCount").textContent = wishlist.length;
+
+// Render orders
+const recentOrdersEl = document.getElementById("recentOrders");
+
+if (orders.length > 0) {
+    recentOrdersEl.innerHTML = '';
+    orders.forEach(order => {
+        const statusClass = order.status === "Delivered" ? "status-delivered" : "status-shipped";
+        const statusIcon = order.status === "Delivered" ? "✓" : "⏱";
+        const deliveryInfo = order.status === "Delivered" 
+            ? `Delivered on ${order.deliveryDate}`
+            : `Est. delivery: ${order.estimatedDelivery}`;
+        
+        recentOrdersEl.innerHTML += `
+            <div class="order-item">
+                <div class="order-header">
+                    <div>
+                        <div class="order-title">${order.productName}</div>
+                        <div class="order-id">${order.id}</div>
+                    </div>
+                </div>
+                <div>
+                    <span class="order-category">${order.category}</span>
+                </div>
+                <div class="order-footer">
+                    <div class="order-price">₹${order.total.toLocaleString()}</div>
+                    <div class="order-status ${statusClass}">${statusIcon} ${order.status}</div>
+                </div>
+                <div class="order-date">${order.date} • ${deliveryInfo}</div>
+            </div>
+        `;
+    });
+}
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
+});
+
+// Functions
+function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+        location.href = "index.html";
+    }
+}
+
+function editProfile() {
+    document.getElementById("editProfileModal").classList.add("active");
+    const user = JSON.parse(localStorage.getItem("user"));
+    document.getElementById("editName").value = user.name;
+    document.getElementById("editEmail").value = user.email;
+    document.getElementById("editPhone").value = user.phone;
+}
+
+function closeEditModal() {
+    document.getElementById("editProfileModal").classList.remove("active");
+}
+
+function changePassword() {
+    document.getElementById("changePasswordModal").classList.add("active");
+}
+
+function closePasswordModal() {
+    document.getElementById("changePasswordModal").classList.remove("active");
+    document.getElementById("changePasswordForm").reset();
+}
+
+function trackOrder() {
+    showNotification("Track Order", "Order tracking coming soon 📦");
+}
+
+function showNotification(title, message) {
+    const notification = document.createElement("div");
+    notification.className = "notification show";
+    notification.innerHTML = `
+        <div class="notification-icon">✓</div>
+        <div class="notification-content">
+            <h4>${title}</h4>
+            <p>${message}</p>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.classList.remove("show");
+        setTimeout(() => notification.remove(), 500);
+    }, 3000);
+}
+
+// Edit profile form
+document.getElementById("editProfileForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    const updatedUser = {
+        name: document.getElementById("editName").value,
+        email: document.getElementById("editEmail").value,
+        phone: document.getElementById("editPhone").value,
+        memberSince: JSON.parse(localStorage.getItem("user")).memberSince
+    };
+    
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    
+    const userInitial = updatedUser.name.charAt(0).toUpperCase();
+    document.getElementById("userName").textContent = `Welcome, ${updatedUser.name}`;
+    document.getElementById("userAvatar").textContent = userInitial;
+    document.getElementById("accountAvatar").textContent = userInitial;
+    document.getElementById("accountName").textContent = updatedUser.name;
+    document.getElementById("accountEmail").textContent = updatedUser.email;
+    document.getElementById("accountPhone").textContent = updatedUser.phone;
+    
+    closeEditModal();
+    showNotification("Success!", "Profile updated successfully");
+});
+
+// Change password form
+document.getElementById("changePasswordForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    
+    if (newPassword !== confirmPassword) {
+        alert("❌ New passwords don't match!");
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        alert("❌ Password must be at least 8 characters long!");
+        return;
+    }
+    
+    closePasswordModal();
+    showNotification("Success!", "Password changed successfully");
+});
+
+// Close modals on outside click
+document.getElementById("editProfileModal").addEventListener("click", function(e) {
+    if (e.target === this) closeEditModal();
+});
+
+document.getElementById("changePasswordModal").addEventListener("click", function(e) {
+    if (e.target === this) closePasswordModal();
+});
+
+// Close modals with Escape key
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        closeEditModal();
+        closePasswordModal();
+    }
+});
+</script>
+
+</body>
+</html>
